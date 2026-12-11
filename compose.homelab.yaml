@@ -1,0 +1,28 @@
+# Homelab (LAN) deployment: plain HTTP on the local network, no Caddy/public domain.
+# Selected via COMPOSE_FILE=compose.homelab.yaml in .env, so plain `docker compose ...` uses it.
+# Production/internet deployment still uses docker-compose.yml (Caddy + HTTPS).
+services:
+  app:
+    build: .
+    image: dogtracker:latest
+    container_name: dogtracker
+    restart: unless-stopped        # comes back after crashes, Docker restarts and VM reboots
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      DATA_DIR: /data
+    ports:
+      - "8082:3000"
+    volumes:
+      - dogtracker-data:/data      # SQLite DB, uploads, daily backups
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    labels:
+      managed-by: hermes
+
+volumes:
+  dogtracker-data:
