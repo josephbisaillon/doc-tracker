@@ -1,0 +1,21 @@
+{
+  "name": "dogtracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Track your dogs' meds, vet visits, care routines, weight, insurance and records in one place.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env server.js",
+    "icons": "node tools/build-icons.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "nodemailer": "^7.0.13"
+  },
+  "devDependencies": {
+    "lucide-static": "^1.88.0"
+  }
+}

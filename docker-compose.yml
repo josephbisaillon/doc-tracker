@@ -1,0 +1,38 @@
+# Production: DogTracker behind Caddy, which gets and renews a free HTTPS certificate automatically.
+# Point your domain's DNS A record at the VM, fill in .env, then: docker compose up -d --build
+services:
+  app:
+    build: .
+    image: dogtracker:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      DATA_DIR: /data
+      TRUST_PROXY: "1"
+    volumes:
+      - dogtracker-data:/data
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  dogtracker-data:
+  caddy-data:
+  caddy-config:
